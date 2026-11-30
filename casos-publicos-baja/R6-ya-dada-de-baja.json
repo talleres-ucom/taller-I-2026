@@ -1,0 +1,34 @@
+{
+  "caso": "R6-ya-dada-de-baja",
+  "descripcion": "La inscripción en esa comisión ya está dada de baja",
+  "entrada": {
+    "periodo": {
+      "apertura": "2027-02-01T08:00:00-03:00",
+      "cierre": "2027-02-10T23:59:00-03:00",
+      "plazo_baja": "2027-03-15T23:59:00-03:00"
+    },
+    "estudiante": {
+      "id": "E01"
+    },
+    "inscripciones": [
+      {
+        "estudiante": "E01",
+        "comision": "PRG1-A",
+        "estado": "baja"
+      },
+      {
+        "estudiante": "E01",
+        "comision": "BD1-A",
+        "estado": "activa"
+      }
+    ],
+    "baja": {
+      "comision": "PRG1-A",
+      "instante": "2027-03-01T10:00:00-03:00"
+    }
+  },
+  "esperado": {
+    "resultado": "rechazada",
+    "motivo": "R6"
+  }
+}

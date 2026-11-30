@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/talleres-ucom/taller-I-2026/esquema/caso-baja-v1.schema.json",
+  "title": "Arandu · caso de aceptación de la baja (R6) · Tarea 2",
+  "description": "Un caso: un pedido de baja con todo el estado que hace falta para decidirlo, y el resultado esperado. El sistema recibe el instante: nunca lee el reloj.",
+  "type": "object",
+  "required": ["caso", "entrada", "esperado"],
+  "additionalProperties": false,
+  "properties": {
+    "caso": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$", "description": "Nombre corto y único. Conviene empezar por la regla: R6-justo-en-el-plazo"},
+    "descripcion": {"type": "string"},
+    "entrada": {"$ref": "#/$defs/entrada"},
+    "esperado": {"$ref": "#/$defs/resultado"}
+  },
+  "$defs": {
+    "instante": {"type": "string", "format": "date-time", "description": "ISO 8601 con zona horaria, por ejemplo 2027-03-01T10:00:00-03:00"},
+    "entrada": {
+      "type": "object",
+      "required": ["periodo", "estudiante", "inscripciones", "baja"],
+      "additionalProperties": false,
+      "properties": {
+        "periodo": {
+          "type": "object", "required": ["plazo_baja"], "additionalProperties": false,
+          "properties": {"apertura": {"$ref": "#/$defs/instante"}, "cierre": {"$ref": "#/$defs/instante"}, "plazo_baja": {"$ref": "#/$defs/instante"}}
+        },
+        "estudiante": {
+          "type": "object", "required": ["id"], "additionalProperties": false,
+          "properties": {"id": {"type": "string"}}
+        },
+        "inscripciones": {
+          "type": "array",
+          "description": "Inscripciones del período, de todos los estudiantes",
+          "items": {"type": "object", "required": ["estudiante", "comision", "estado"], "additionalProperties": false,
+                    "properties": {"estudiante": {"type": "string"}, "comision": {"type": "string"}, "estado": {"enum": ["activa", "baja"]}}}
+        },
+        "baja": {
+          "type": "object", "required": ["comision", "instante"], "additionalProperties": false,
+          "description": "El pedido: el estudiante de entrada.estudiante pide darse de baja de esta comisión en este instante",
+          "properties": {"comision": {"type": "string"}, "instante": {"$ref": "#/$defs/instante"}}
+        }
+      }
+    },
+    "resultado": {
+      "oneOf": [
+        {"type": "object", "required": ["resultado"], "additionalProperties": false,
+         "properties": {"resultado": {"const": "aceptada"}}},
+        {"type": "object", "required": ["resultado", "motivo"], "additionalProperties": false,
+         "properties": {"resultado": {"const": "rechazada"}, "motivo": {"const": "R6"}}}
+      ]
+    }
+  }
+}

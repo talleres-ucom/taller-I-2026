@@ -1,0 +1,39 @@
+{
+  "caso": "R6-sin-inscripcion",
+  "descripcion": "No tiene inscripción en esa comisión",
+  "entrada": {
+    "periodo": {
+      "apertura": "2027-02-01T08:00:00-03:00",
+      "cierre": "2027-02-10T23:59:00-03:00",
+      "plazo_baja": "2027-03-15T23:59:00-03:00"
+    },
+    "estudiante": {
+      "id": "E01"
+    },
+    "inscripciones": [
+      {
+        "estudiante": "E01",
+        "comision": "PRG1-A",
+        "estado": "activa"
+      },
+      {
+        "estudiante": "E01",
+        "comision": "BD1-A",
+        "estado": "activa"
+      },
+      {
+        "estudiante": "E02",
+        "comision": "PRG1-A",
+        "estado": "activa"
+      }
+    ],
+    "baja": {
+      "comision": "ALG1-A",
+      "instante": "2027-03-01T10:00:00-03:00"
+    }
+  },
+  "esperado": {
+    "resultado": "rechazada",
+    "motivo": "R6"
+  }
+}

@@ -1,4 +1,4 @@
-"""arandu-verificar · Taller I · contrato v1.
+"""arandu-verificar · Taller I · contrato v1 y baja (R6, Tarea 2).
 
 Corre cada caso de aceptación (un archivo .json) contra el sistema del estudiante y compara la
 respuesta con el resultado esperado. No contiene ninguna implementación de las reglas: solo
@@ -10,6 +10,11 @@ Uso:
     arandu-verificar --publicos          # corre los 13 casos públicos de la cátedra
     arandu-verificar --solo-esquema      # solo revisa que los casos cumplan el formato
     arandu-verificar --cmd "python -m arandu evaluar" casos
+    arandu-verificar --publicos-baja     # corre los casos públicos de la baja (R6) contra «uv run arandu baja»
+
+Cada caso se reconoce por su entrada: si tiene «baja», es un caso de R6 y se corre con el comando de
+la baja (por defecto «uv run arandu baja»); si tiene «solicitud», es un caso del contrato v1 y se
+corre con «uv run arandu evaluar». Así, la carpeta casos/ puede tener casos de los dos tipos.
 """
 from __future__ import annotations
 
@@ -24,8 +29,16 @@ from pathlib import Path
 import jsonschema
 
 
-def _esquema() -> dict:
-    return json.loads(resources.files(__package__).joinpath("caso-v1.schema.json").read_text(encoding="utf-8"))
+def _esquema(nombre: str = "caso-v1.schema.json") -> dict:
+    return json.loads(resources.files(__package__).joinpath(nombre).read_text(encoding="utf-8"))
+
+
+def _es_baja(archivo: Path) -> bool:
+    try:
+        datos = json.loads(archivo.read_text(encoding="utf-8"))
+        return isinstance(datos, dict) and "baja" in datos.get("entrada", {})
+    except (json.JSONDecodeError, OSError):
+        return False
 
 
 def _casos(carpetas: list[str]) -> list[Path]:
@@ -69,20 +82,27 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="arandu-verificar", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("carpetas", nargs="*", default=["casos"])
     ap.add_argument("--cmd", default="uv run arandu evaluar", help="comando que recibe la ruta del caso (por defecto: %(default)s)")
+    ap.add_argument("--cmd-baja", default="uv run arandu baja", help="comando para los casos de baja (por defecto: %(default)s)")
     ap.add_argument("--solo-esquema", action="store_true", help="solo revisar el formato de los casos")
-    ap.add_argument("--publicos", action="store_true", help="correr los casos públicos de la cátedra (incluidos en la herramienta)")
+    ap.add_argument("--publicos", action="store_true", help="correr los 13 casos públicos del contrato v1")
+    ap.add_argument("--publicos-baja", action="store_true", help="correr los casos públicos de la baja (R6)")
     a = ap.parse_args(argv)
-    if a.publicos:
-        a.carpetas = [str(resources.files(__package__).joinpath("casos_publicos"))]
+    if a.publicos or a.publicos_baja:
+        a.carpetas = []
+        if a.publicos:
+            a.carpetas.append(str(resources.files(__package__).joinpath("casos_publicos")))
+        if a.publicos_baja:
+            a.carpetas.append(str(resources.files(__package__).joinpath("casos_publicos_baja")))
 
-    esquema = _esquema()
+    esquemas = {False: _esquema(), True: _esquema("caso-baja-v1.schema.json")}
     archivos = _casos(a.carpetas)
     if not archivos:
         print(f"No hay casos en {', '.join(a.carpetas)}.")
         return 1
     ok = fallas = 0
     for f in archivos:
-        datos, error = validar(f, esquema)
+        baja = _es_baja(f)
+        datos, error = validar(f, esquemas[baja])
         if error:
             fallas += 1
             print(f"✗ {f.name}: {error}")
@@ -91,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
             ok += 1
             print(f"✓ {f.name}")
             continue
-        obtenido, error = ejecutar(a.cmd, f)
+        obtenido, error = ejecutar(a.cmd_baja if baja else a.cmd, f)
         if error:
             fallas += 1
             print(f"✗ {datos['caso']}: {error}")

@@ -1,4 +1,4 @@
-# Arandu · reglas del dominio v1
+# Arandu · reglas del dominio v1 (con R6 para la Tarea 2)
 
 Taller I – Programación · Universidad UCOM · 2026. Adaptado del documento del caso Arandu (v3,
 23-09-2026).
@@ -44,7 +44,17 @@ estudiante. Dos franjas chocan si son del mismo día y sus intervalos se solapan
 `inicio_A < fin_B` y `inicio_B < fin_A`. Que una termine a las 21:00 y la otra empiece a las 21:00
 **no es choque**. Una comisión puede tener varias franjas: alcanza con que una choque.
 
-**R6 · Baja.** Se ve en la Tarea 2: no forma parte de la v1 del contrato.
+**R6 · Baja** (Tarea 2). Un estudiante pide darse de baja de una comisión en un instante. La baja
+se acepta solo si se cumplen las dos condiciones:
+
+- el estudiante tiene una inscripción **activa** en esa comisión (una inscripción ya dada de baja, o
+  la de otro estudiante, no cuenta);
+- el instante es **anterior o igual** al plazo de baja del período (el extremo está incluido, igual
+  que en R1).
+
+Si falta alguna, se rechaza con motivo `R6`. Lo que pasa después de una baja aceptada no hace falta
+programarlo en R6: la inscripción pasa a estado `baja`, y como R3, R4 y R5 cuentan solo las
+inscripciones activas, la baja libera el cupo y deja de contar para el máximo y para los choques.
 
 **R7 · Unicidad.** Un estudiante no puede tener dos inscripciones **activas** a la misma materia en
 el mismo período, aunque sean de comisiones distintas.
@@ -64,6 +74,8 @@ rechace.
 | Correlativa cursada y reprobada | Se rechaza (R2) |
 | Materia sin correlativas | R2 no aplica |
 | Reinscripción en la misma materia después de una baja | Se permite: R7 solo mira las activas |
+| Baja pedida exactamente en el plazo de baja | Se acepta (R6) |
+| Baja de una inscripción que ya está dada de baja | Se rechaza (R6) |
 
 ## Fuera de alcance en la v1
 

@@ -1,7 +1,7 @@
 [project]
 name = "arandu-verificar"
-version = "1.0.0"
-description = "Taller I · corre casos de aceptación de Arandu (contrato v1) contra el sistema de cada estudiante"
+version = "1.1.0"
+description = "Taller I · corre casos de aceptación de Arandu (contrato v1 y baja R6) contra el sistema de cada estudiante"
 requires-python = ">=3.11"
 dependencies = ["jsonschema>=4"]
 
